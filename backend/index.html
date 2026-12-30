@@ -1,0 +1,79 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CampusPulse</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f4f6f8; color: #1f2937; }
+    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #111827; }
+    .row { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; background: #fafafa; }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; margin-left: 8px; font-weight: 600; }
+    .open { background: #fef3c7; color: #92400e; }
+    .resolved { background: #d1fae5; color: #065f46; }
+    .actions { display: flex; gap: 6px; }
+    .btn-resolve { background: #10b981; color: #fff; padding: 6px 10px; font-size: 12px; }
+    .btn-delete { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; }
+    .empty { text-align: center; color: #6b7280; padding: 16px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>CampusPulse</h2>
+    <div class="row">
+      <input id="t" placeholder="Enter campus issue (e.g., Wi-Fi down in library)">
+      <button class="btn-primary" onclick="addTicket()">Submit</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+  <script>
+    async function load() {
+      const r = await fetch("/tickets");
+      const data = await r.json();
+      const list = document.getElementById("list");
+      if (!data.length) {
+        list.innerHTML = `<div class="empty">No tickets yet. Submit one above!</div>`;
+        return;
+      }
+      list.innerHTML = data.map(x => `
+        <li>
+          <div>
+            <strong>#${x.id}</strong> ${x.title}
+            <span class="badge ${x.status === 'Resolved' ? 'resolved' : 'open'}">${x.status}</span>
+          </div>
+          <div class="actions">
+            ${x.status === 'Open' ? `<button class="btn-resolve" onclick="resolveTicket(${x.id})">Resolve</button>` : ''}
+            <button class="btn-delete" onclick="deleteTicket(${x.id})">Delete</button>
+          </div>
+        </li>
+      `).join("");
+    }
+    async function addTicket() {
+      const title = document.getElementById("t").value.trim();
+      if (!title) return;
+      await fetch("/tickets", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title})
+      });
+      document.getElementById("t").value = "";
+      load();
+    }
+    async function resolveTicket(id) {
+      await fetch(`/tickets/${id}`, { method: "PATCH" });
+      load();
+    }
+    async function deleteTicket(id) {
+      await fetch(`/tickets/${id}`, { method: "DELETE" });
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>
