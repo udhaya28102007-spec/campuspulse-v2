@@ -1,79 +1,82 @@
-﻿<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>CampusPulse</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse v2</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f4f6f8; color: #1f2937; }
-    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; color: #111827; }
-    .row { display: flex; gap: 8px; margin-bottom: 20px; }
-    input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
-    button { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; background: #fafafa; }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; margin-left: 8px; font-weight: 600; }
-    .open { background: #fef3c7; color: #92400e; }
-    .resolved { background: #d1fae5; color: #065f46; }
-    .actions { display: flex; gap: 6px; }
-    .btn-resolve { background: #10b981; color: #fff; padding: 6px 10px; font-size: 12px; }
-    .btn-delete { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; }
-    .empty { text-align: center; color: #6b7280; padding: 16px 0; font-size: 14px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h2>CampusPulse</h2>
-    <div class="row">
-      <input id="t" placeholder="Enter campus issue (e.g., Wi-Fi down in library)">
-      <button class="btn-primary" onclick="addTicket()">Submit</button>
-    </div>
-    <ul id="list"></ul>
-  </div>
-  <script>
-    async function load() {
-      const r = await fetch("/tickets");
-      const data = await r.json();
-      const list = document.getElementById("list");
-      if (!data.length) {
-        list.innerHTML = `<div class="empty">No tickets yet. Submit one above!</div>`;
-        return;
-      }
-      list.innerHTML = data.map(x => `
-        <li>
-          <div>
-            <strong>#${x.id}</strong> ${x.title}
-            <span class="badge ${x.status === 'Resolved' ? 'resolved' : 'open'}">${x.status}</span>
-          </div>
-          <div class="actions">
-            ${x.status === 'Open' ? `<button class="btn-resolve" onclick="resolveTicket(${x.id})">Resolve</button>` : ''}
-            <button class="btn-delete" onclick="deleteTicket(${x.id})">Delete</button>
-          </div>
-        </li>
-      `).join("");
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
     }
-    async function addTicket() {
-      const title = document.getElementById("t").value.trim();
-      if (!title) return;
-      await fetch("/tickets", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({title})
-      });
-      document.getElementById("t").value = "";
-      load();
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
     }
-    async function resolveTicket(id) {
-      await fetch(`/tickets/${id}`, { method: "PATCH" });
-      load();
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
     }
-    async function deleteTicket(id) {
-      await fetch(`/tickets/${id}`, { method: "DELETE" });
-      load();
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
     }
-    load();
-  </script>
-</body>
-</html>
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+    form { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 180px; gap: 12px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-resolve { background: #dcfce7; color: #166534; padding: 6px 10px; font-size: 0.85rem; }
+    .btn-delete { background: #fee2e2; color: #991b1b; padding: 6px 10px; font-size: 0.85rem; }
+    .banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .banner.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .banner.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .filters select { width: auto; min-width: 150px; }
+    .ticket {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items
